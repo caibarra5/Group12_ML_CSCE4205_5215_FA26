@@ -1,4 +1,6 @@
 import json
+import os
+import platform
 from pathlib import Path
 
 import numpy as np
@@ -185,6 +187,9 @@ print(best_config)
 # 8. Define the same CNN architecture as the baseline. The number of input channels will be set with X_train_config.shape[1]. 
 # Output channels for each layer will not change.
 
+# Copied from models/one_d_CNN/train_and_evaluate_final_model.py.
+# Only two things differ: the channels come from INPUT_CONFIGURATIONS,
+# and the training shuffle uses its own generator (see the training loop).
 class Har1DCNN(nn.Module):
     def __init__(
         self,
@@ -469,6 +474,15 @@ for configuration in INPUT_CONFIGURATIONS:
         "test_participants": test_ids,
         "device": str(device),
         "torch_version": str(torch.__version__),
+        "hardware": {
+            "processor": platform.processor(),
+            "machine": platform.machine(),
+            "operating_system": f"{platform.system()} {platform.release()}",
+            "os_version": platform.version(),
+            "logical_cpu_count": os.cpu_count(),
+            "torch_num_threads": torch.get_num_threads(),
+            "python_version": platform.python_version(),
+        },
         "class_names": ACTIVITY_NAMES,
         "standardization": "Per-channel training mean and standard deviation",
     }
